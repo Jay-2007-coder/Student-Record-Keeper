@@ -283,7 +283,10 @@ export async function customFetch<T = unknown>(
     throw new TypeError(`customFetch: ${method} requests cannot have a body.`);
   }
 
-  const headers = mergeHeaders(isRequest(input) ? input.headers : undefined, headersInit);
+  const token = typeof localStorage !== "undefined" ? localStorage.getItem("token") : null;
+  const authHeaders: HeadersInit | undefined = token ? { Authorization: `Bearer ${token}` } : undefined;
+
+  const headers = mergeHeaders(isRequest(input) ? input.headers : undefined, authHeaders, headersInit);
 
   if (
     typeof init.body === "string" &&
