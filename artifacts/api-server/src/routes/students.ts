@@ -62,7 +62,8 @@ router.get("/", authenticate, async (req, res) => {
 });
 
 router.post("/", authenticate, async (req, res) => {
-  const { name, rollNumber, email, course } = req.body;
+  const body = req.body ?? {};
+  const { name, rollNumber, email, course } = body;
 
   if (!name || !rollNumber || !email || !course) {
     res.status(400).json({ error: "name, rollNumber, email, and course are required" });
@@ -85,7 +86,7 @@ router.post("/", authenticate, async (req, res) => {
 
 router.put("/:id", authenticate, async (req, res) => {
   const id = parseInt(req.params.id);
-  const { name, rollNumber, email, course } = req.body;
+  const { name, rollNumber, email, course } = req.body ?? {};
 
   const existing = await db.select().from(studentsTable).where(eq(studentsTable.id, id)).limit(1);
   if (!existing[0]) {

@@ -5,7 +5,16 @@ import router from "./routes";
 const app: Express = express();
 
 app.use(cors());
-app.use(express.json());
+
+app.use((req: Request, _res: Response, next: NextFunction) => {
+  const ct = req.headers["content-type"] ?? "";
+  if (req.method !== "GET" && req.method !== "HEAD" && !ct.includes("json") && !ct.includes("urlencoded")) {
+    req.headers["content-type"] = "application/json";
+  }
+  next();
+});
+
+app.use(express.json({ type: ["application/json", "text/plain", "*/*"] }));
 app.use(express.urlencoded({ extended: true }));
 
 app.use("/api", router);

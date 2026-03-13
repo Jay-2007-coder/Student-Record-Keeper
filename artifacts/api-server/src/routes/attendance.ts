@@ -42,7 +42,7 @@ router.get("/", authenticate, async (req, res) => {
 });
 
 router.post("/", authenticate, async (req, res) => {
-  const { date, records } = req.body;
+  const { date, records } = req.body ?? {};
 
   if (!date || !records || !Array.isArray(records)) {
     res.status(400).json({ error: "date and records array are required" });
