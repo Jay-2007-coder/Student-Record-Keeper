@@ -1,22 +1,26 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Student Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication
+  - name: students
+    description: Student management
+  - name: attendance
+    description: Attendance tracking
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,7 +28,261 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Admin/Teacher login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginRequest"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /students:
+    get:
+      operationId: getStudents
+      tags: [students]
+      summary: Get all students with attendance percentages
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: search
+          in: query
+          schema:
+            type: string
+          description: Search by roll number or name
+        - name: minAttendance
+          in: query
+          schema:
+            type: number
+          description: Filter by minimum attendance percentage
+        - name: maxAttendance
+          in: query
+          schema:
+            type: number
+          description: Filter by maximum attendance percentage
+      responses:
+        "200":
+          description: List of students with attendance data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudentWithAttendance"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Add a new student
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStudentRequest"
+      responses:
+        "201":
+          description: Student created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /students/{id}:
+    put:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update student details
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateStudentRequest"
+      responses:
+        "200":
+          description: Student updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "404":
+          description: Student not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteStudent
+      tags: [students]
+      summary: Delete a student
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "404":
+          description: Student not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /attendance:
+    get:
+      operationId: getAttendance
+      tags: [attendance]
+      summary: Get all attendance records
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+          description: Filter by student ID
+        - name: date
+          in: query
+          schema:
+            type: string
+          description: Filter by date (YYYY-MM-DD)
+      responses:
+        "200":
+          description: List of attendance records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceRecord"
+    post:
+      operationId: markAttendance
+      tags: [attendance]
+      summary: Mark attendance for students
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MarkAttendanceRequest"
+      responses:
+        "200":
+          description: Attendance marked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /defaulters:
+    get:
+      operationId: getDefaulters
+      tags: [attendance]
+      summary: Get list of defaulters (attendance < 75%)
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: List of defaulter students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/StudentWithAttendance"
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [attendance]
+      summary: Get dashboard statistics
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +292,230 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+        - message
+
+    LoginRequest:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+      required:
+        - token
+        - user
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+      required:
+        - id
+        - email
+        - name
+        - role
+
+    Student:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        rollNumber:
+          type: string
+        email:
+          type: string
+        course:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - rollNumber
+        - email
+        - course
+        - createdAt
+
+    StudentWithAttendance:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        rollNumber:
+          type: string
+        email:
+          type: string
+        course:
+          type: string
+        createdAt:
+          type: string
+        totalDays:
+          type: integer
+        presentDays:
+          type: integer
+        attendancePercentage:
+          type: number
+        isDefaulter:
+          type: boolean
+      required:
+        - id
+        - name
+        - rollNumber
+        - email
+        - course
+        - createdAt
+        - totalDays
+        - presentDays
+        - attendancePercentage
+        - isDefaulter
+
+    CreateStudentRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        rollNumber:
+          type: string
+        email:
+          type: string
+        course:
+          type: string
+      required:
+        - name
+        - rollNumber
+        - email
+        - course
+
+    UpdateStudentRequest:
+      type: object
+      properties:
+        name:
+          type: string
+        rollNumber:
+          type: string
+        email:
+          type: string
+        course:
+          type: string
+
+    AttendanceRecord:
+      type: object
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        rollNumber:
+          type: string
+        date:
+          type: string
+        status:
+          type: string
+          enum: [present, absent]
+        createdAt:
+          type: string
+      required:
+        - id
+        - studentId
+        - studentName
+        - rollNumber
+        - date
+        - status
+        - createdAt
+
+    AttendanceEntry:
+      type: object
+      properties:
+        studentId:
+          type: integer
+        status:
+          type: string
+          enum: [present, absent]
+      required:
+        - studentId
+        - status
+
+    MarkAttendanceRequest:
+      type: object
+      properties:
+        date:
+          type: string
+          description: Date in YYYY-MM-DD format
+        records:
+          type: array
+          items:
+            $ref: "#/components/schemas/AttendanceEntry"
+      required:
+        - date
+        - records
+
+    DashboardStats:
+      type: object
+      properties:
+        totalStudents:
+          type: integer
+        totalAttendanceRecords:
+          type: integer
+        totalDefaulters:
+          type: integer
+        averageAttendance:
+          type: number
+        attendanceByStudent:
+          type: array
+          items:
+            type: object
+            properties:
+              name:
+                type: string
+              rollNumber:
+                type: string
+              attendancePercentage:
+                type: number
+            required:
+              - name
+              - rollNumber
+              - attendancePercentage
+      required:
+        - totalStudents
+        - totalAttendanceRecords
+        - totalDefaulters
+        - averageAttendance
+        - attendanceByStudent

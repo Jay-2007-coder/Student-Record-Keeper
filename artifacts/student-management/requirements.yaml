@@ -1,0 +1,17 @@
+packages:
+  "recharts": "For rendering beautiful attendance visualization charts"
+  "date-fns": "For date formatting and manipulation"
+  "lucide-react": "For modern UI icons"
+  "clsx": "Class name utility for dynamic styling"
+  "tailwind-merge": "Class name utility to resolve Tailwind conflicts"
+  "react-hook-form": "For robust form state management"
+  "@hookform/resolvers": "For Zod schema validation with forms"
+
+images:
+  - path: "artifacts/student-management/public/images/auth-bg.png"
+    description: "Abstract gradient mesh background in deep indigo and teal with soft light leaks, suitable for a professional login screen"
+    aspect_ratio: "16:9"
+
+notes:
+  - "Tokens are stored in localStorage and passed via a global fetch interceptor to support generated API hooks."
+  - "The API schema handles searching and filtering via query parameters."
